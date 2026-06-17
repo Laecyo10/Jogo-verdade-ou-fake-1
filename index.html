@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Grande Desafio: Real, IA ou Fato?</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121214;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background-color: #202024;
+            color: #a4a4a4;
+            border: 2px solid #323238;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-btn:hover {
+            border-color: #00adb5;
+            color: #ffffff;
+            background-color: #28282e;
+        }
+
+        .tab-btn.active {
+            background-color: #00adb5;
+            color: #ffffff;
+            border-color: #00adb5;
+            box-shadow: 0 0 15px rgba(0, 173, 181, 0.4);
+        }
+
+        .game-container {
+            background-color: #202024;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            box-sizing: border-box;
+            animation: fadeInContainer 0.6s ease-out;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            color: #00adb5;
+        }
+
+        h3 {
+            color: #e1e1e6;
+            margin-bottom: 25px;
+            font-weight: 400;
+        }
+
+        p {
+            color: #a4a4a4;
+            margin-top: 0;
+        }
+
+        .game-section {
+            transition: opacity 0.3s ease;
+        }
+
+        /* Container de Imagem Única */
+        .single-image-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .image-box {
+            width: 100%;
+            max-width: 450px;
+            height: 350px;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #121214;
+            border: 3px solid #323238;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Container do Quiz de Texto */
+        .text-quiz-box {
+            background-color: #121214;
+            border: 3px solid #323238;
+            border-radius: 8px;
+            padding: 35px 20px;
+            margin-bottom: 25px;
+            min-height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        /* Botões de Escolha */
+        .quiz-options {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-choice {
+            background-color: #323238;
+            color: white;
+            border: 3px solid transparent;
+            padding: 15px 0;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 45%;
+        }
+
+        .btn-choice.real:hover { 
+            border-color: #04d361; 
+            background-color: #193725;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(4, 211, 97, 0.3);
+        }
+        
+        .btn-choice.fake:hover { 
+            border-color: #ff3366; 
+            background-color: #3a1922;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 51, 102, 0.3);
+        }
+
+        /* Feedbacks */
+        .result-message {
+            margin-top: 25px;
+            height: 30px;
+            font-weight: bold;
+            font-size: 22px;
+            opacity: 0;
+        }
+
+        .show-result {
+            animation: popInResult 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .correct-box { 
+            border-color: #04d361 !important; 
+            box-shadow: 0 0 20px rgba(4, 211, 97, 0.5);
+        }
+        
+        .wrong-box { 
+            border-color: #ff3366 !important; 
+            box-shadow: 0 0 20px rgba(255, 51, 102, 0.4);
+        }
+
+        .shake-animation { animation: shake 0.4s ease-in-out; }
+        .correct { color: #04d361; }
+        .wrong { color: #ff3366; }
+        .hidden { display: none !important; }
+
+        .score-board {
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #00adb5;
+        }
+
+        .btn-restart {
+            background-color: #00adb5;
+            color: white;
+            padding: 12px 35px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-restart:hover {
+            background-color: #008c95;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 173, 181, 0.5);
+        }
+
+        @keyframes fadeInContainer {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes popInResult {
+            from { opacity: 0; transform: translateY(15px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nav-tabs">
+        <button id="tab-img" class="tab-btn active" onclick="switchMode('img')">Jogo da Imagem</button>
+        <button id="tab-text" class="tab-btn" onclick="switchMode('text')">Verdade ou Fake</button>
+    </div>
+
+    <div class="game-container" id="main-container">
+        
+        <div id="section-img" class="game-section">
+            <h1>ESTA IMAGEM É REAL OU IA?</h1>
+            <h3>Analise os detalhes e descubra se a foto é verdadeira ou falsa</h3>
+            <p id="progress-img">Rodada 1 de 10</p>
+
+            <div id="screen-game-img">
+                <div class="single-image-container">
+                    <div class="image-box" id="box-image">
+                        <img id="current-quiz-img" src="" alt="Imagem do Desafio">
+                    </div>
+                </div>
+
+                <div class="quiz-options">
+                    <button class="btn-choice real" onclick="checkAnswerImg(true)">REAL</button>
+                    <button class="btn-choice fake" onclick="checkAnswerImg(false)">FALSO / IA</button>
+                </div>
+
+                <div id="result-text-img" class="result-message"></div>
+            </div>
+
+            <div id="screen-end-img" class="hidden">
+                <h2>Fim do Desafio!</h2>
+                <div class="score-board">Você acertou <span id="final-score-img">0</span> de <span id="total-questions-img">10</span>!</div>
+                <button class="btn-restart" onclick="restartGameImg()">Jogar Novamente</button>
+            </div>
+        </div>
+
+        <div id="section-text" class="game-section hidden">
+            <h1>VERDADE OU FAKE?</h1>
+            <h3>Teste a sua capacidade de identificar boatos e factos reais</h3>
+            <p id="progress-text">Rodada 1 de 10</p>
+
+            <div id="screen-game-text">
+                <div class="text-quiz-box" id="box-text-statement">
+                    </div>
+
+                <div class="quiz-options">
+                    <button class="btn-choice real" onclick="checkAnswerText(true)">VERDADE</button>
+                    <button class="btn-choice fake" onclick="checkAnswerText(false)">FAKE</button>
+                </div>
+
+                <div id="result-text-msg" class="result-message"></div>
+            </div>
+
+            <div id="screen-end-text" class="hidden">
+                <h2>Fim do Quiz!</h2>
+                <div class="score-board">Você acertou <span id="final-score-text">0</span> de <span id="total-questions-text">10</span>!</div>
+                <button class="btn-restart" onclick="restartGameText()">Jogar Novamente</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Banco de dados adaptado para Imagem Única (true = Real, false = IA/Fake)
+        const rawImgData = [
+            { src: "foto.jpeg ", isReal: true },
+            { src: "fake.jpeg", isReal: false },
+            { src: "https://admin.cnnbrasil.com.br/wp-content/uploads/sites/12/2023/03/papa-casaco-e1679868120909.jpg?w=513", isReal: false },
+            { src: "https://veja.abril.com.br/wp-content/uploads/2026/04/Leonardo-AI.jpg?quality=70&strip=info&w=414&h=280&crop=1", isReal: true },
+            { src: "https://library.sportingnews.com/styles/crop_style_16_9_desktop_webp/s3/2021-08/cristiano-ronaldo-real-madrid_1owg123m78bl16jripie1ghkl.jpg.webp?itok=UQ9YzgOD", isReal: true },
+            { src: "https://www.adobe.com/pt/cc-shared/fragments/products/firefly/discover/what-is-ai-art/media_10c5f7b095925a738c92d15d87b5140e613556720.png?width=750&format=png&optimize=medium", isReal: false },
+            { src: "https://www.cvc.com.br/dicas-de-viagem/wp-content/uploads/2019/12/suica-neve.jpg", isReal: true },
+            { src: "https://s2-g1.glbimg.com/S26Om3elEql7cPYeM9CQp8nexFo=/0x0:1169x768/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_59edd422c0c84a879bd37670ae4f538a/internal_photos/bs/2024/d/r/td6247QKumh8BZR1LOqQ/whatsapp-image-2024-07-05-at-11.40.10.jpeg", isReal: false },
+            { src: "https://conexaoplaneta.com.br/wp-content/uploads/2016/02/03-2-Marcio-Cabral-Paisagens-800.jpg", isReal: true },
+            { src: "https://img.freepik.com/fotos-premium/ia-generativa-de-animais-de-fazenda-de-porcos-transparentes_941600-15166.jpg", isReal: false }
+        ];
+
+        // Novo Banco de Dados: 10 perguntas textuais (true = Verdade, false = Fake)
+        const rawTextData = [
+            { statement: "Água com limão ajuda a emagrecer.", isTrue: false },
+            { statement: "Manga com leite leva a obito.", isTrue: false },
+            { statement: "Pular o café da manhã faz todo mundo emagrecer.", isTrue: false },
+            { statement: "Beber água ajuda no funcionamento adequado do organismo.", isTrue: true },
+            { statement: "Abacate é uma fonte de gorduras saudáveis.", isTrue: true },
+            { statement: "Beber água durante as refeições atrapalha a digestão.", isTrue: false },
+            { statement: "Cenoura melhora a visão.", isTrue: true },
+            { statement: "Engolir chiclete faz ele ficar sete anos no estômago.", isTrue: false },
+            { statement: "Os relâmpagos podem atingir duas ou mais vezes o exato mesmo lugar.", isTrue: true },
+            { statement: "Tomar banho após comer causa congestão.", isTrue: false }
+        ];
+        
+        // Variáveis de Estado
+        let imgQuizData = [];
+        let currentImgIdx = 0, scoreImg = 0, canAnswerImg = true;
+
+        let textQuizData = [];
+        let currentTextIdx = 0, scoreText = 0, canAnswerText = true;
+
+        // Elementos DOM - Imagem
+        const quizImgEl = document.getElementById("current-quiz-img");
+        const boxImageEl = document.getElementById("box-image");
+        const progressImgEl = document.getElementById("progress-img");
+        const resultImgEl = document.getElementById("result-text-img");
+        const screenGameImg = document.getElementById("screen-game-img");
+        const screenEndImg = document.getElementById("screen-end-img");
+
+        // Elementos DOM - Texto
+        const boxTextStatement = document.getElementById("box-text-statement");
+        const progressTextEl = document.getElementById("progress-text");
+        const resultTextEl = document.getElementById("result-text-msg");
+        const screenGameText = document.getElementById("screen-game-text");
+        const screenEndText = document.getElementById("screen-end-text");
+
+        const mainContainer = document.getElementById("main-container");
+
+        // Função para embaralhar Arrays
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Alternar abas de jogo
+        function switchMode(mode) {
+            mainContainer.style.transform = "scale(0.98)";
+            mainContainer.style.opacity = "0.7";
+            setTimeout(() => {
+                document.getElementById("tab-img").classList.toggle("active", mode === 'img');
+                document.getElementById("tab-text").classList.toggle("active", mode === 'text');
+                
+                document.getElementById("section-img").classList.toggle("hidden", mode !== 'img');
+                document.getElementById("section-text").classList.toggle("hidden", mode !== 'text');
+                
+                mainContainer.style.transform = "scale(1)";
+                mainContainer.style.opacity = "1";
+
+                if (mode === 'img') loadQuestionImg();
+                if (mode === 'text') loadQuestionText();
+            }, 150);
+        }
+
+        // LÓGICA: JOGO DA IMAGEM
+        function loadQuestionImg() {
+            canAnswerImg = true;
+            resultImgEl.innerText = "";
+            resultImgEl.className = "result-message";
+            boxImageEl.className = "image-box";
+            
+            progressImgEl.innerText = `Rodada ${currentImgIdx + 1} de ${imgQuizData.length}`;
+            quizImgEl.src = imgQuizData[currentImgIdx].src;
+            document.getElementById("total-questions-img").innerText = imgQuizData.length;
+        }
+
+        function checkAnswerImg(userChoice) {
+            if (!canAnswerImg) return;
+            canAnswerImg = false;
+
+            const isReal = imgQuizData[currentImgIdx].isReal;
+            resultImgEl.classList.add("show-result");
+
+            if (userChoice === isReal) {
+                scoreImg++;
+                boxImageEl.classList.add("correct-box");
+                resultImgEl.innerText = isReal ? "Você acertou! 🎉 É uma foto Real!" : "Você acertou! 🎉 É gerada por IA / Fake!";
+                resultImgEl.classList.add("correct");
+            } else {
+                boxImageEl.classList.add("wrong-box");
+                boxImageEl.classList.add("shake-animation");
+                resultImgEl.innerText = isReal ? "Errado! ❌ Era uma foto Real." : "Errado! ❌ Era gerada por IA / Fake.";
+                resultImgEl.classList.add("wrong");
+            }
+
+            setTimeout(() => {
+                currentImgIdx++;
+                if (currentImgIdx < imgQuizData.length) {
+                    loadQuestionImg();
+                } else {
+                    screenGameImg.classList.add("hidden");
+                    screenEndImg.classList.remove("hidden");
+                    progressImgEl.innerText = "Concluído";
+                    document.getElementById("final-score-img").innerText = scoreImg;
+                }
+            }, 2000);
+        }
+
+        function restartGameImg() {
+            currentImgIdx = 0; scoreImg = 0;
+            imgQuizData = shuffleArray(rawImgData); 
+            screenGameImg.classList.remove("hidden");
+            screenEndImg.classList.add("hidden");
+            loadQuestionImg();
+        }
+
+        // LÓGICA: JOGO EM TEXTO (NOVO)
+        function loadQuestionText() {
+            canAnswerText = true;
+            resultTextEl.innerText = "";
+            resultTextEl.className = "result-message";
+            boxTextStatement.className = "text-quiz-box";
+            
+            progressTextEl.innerText = `Rodada ${currentTextIdx + 1} de ${textQuizData.length}`;
+            boxTextStatement.innerText = textQuizData[currentTextIdx].statement;
+            document.getElementById("total-questions-text").innerText = textQuizData.length;
+        }
+
+        function checkAnswerText(userChoice) {
+            if (!canAnswerText) return;
+            canAnswerText = false;
+
+            const isTrue = textQuizData[currentTextIdx].isTrue;
+            resultTextEl.classList.add("show-result");
+
+            if (userChoice === isTrue) {
+                scoreText++;
+                boxTextStatement.classList.add("correct-box");
+                resultTextEl.innerText = isTrue ? "Você acertou! 🎉 É Verdade!" : "Você acertou! 🎉 É Fake News!";
+                resultTextEl.classList.add("correct");
+            } else {
+                boxTextStatement.classList.add("wrong-box");
+                boxTextStatement.classList.add("shake-animation");
+                resultTextEl.innerText = isTrue ? "Errado! ❌ Essa informação é Verdadeira." : "Errado! ❌ Isso é Fake News.";
+                resultTextEl.classList.add("wrong");
+            }
+
+            setTimeout(() => {
+                currentTextIdx++;
+                if (currentTextIdx < textQuizData.length) {
+                    loadQuestionText();
+                } else {
+                    screenGameText.classList.add("hidden");
+                    screenEndText.classList.remove("hidden");
+                    progressTextEl.innerText = "Concluído";
+                    document.getElementById("final-score-text").innerText = scoreText;
+                }
+            }, 2000);
+        }
+
+        function restartGameText() {
+            currentTextIdx = 0; scoreText = 0;
+            textQuizData = shuffleArray(rawTextData);
+            screenGameText.classList.remove("hidden");
+            screenEndText.classList.add("hidden");
+            loadQuestionText();
+        }
+
+        // Configurações Iniciais
+        window.onload = function() {
+            imgQuizData = shuffleArray(rawImgData);
+            textQuizData = shuffleArray(rawTextData);
+            loadQuestionImg();
+        };
+    </script>
+</body>
+</html>
